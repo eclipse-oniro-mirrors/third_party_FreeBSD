@@ -35,6 +35,9 @@
                     "name": "//third_party/FreeBSD:libfreebsd_static"
                 },
                 {
+                    "name": "//third_party/FreeBSD:libfreebsd"
+                },
+                {
                     "name": "//third_party/FreeBSD:ld128_static"
                 },
                 {

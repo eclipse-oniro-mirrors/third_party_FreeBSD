@@ -20,16 +20,7 @@ config("free_bsd_config") {
   include_dirs = [ "//third_party/FreeBSD" ]
 }
 
-ohos_static_library("libfreebsd_static") {
-  visibility = [
-    ":*",
-    "//third_party/musl/*",
-    "//third_party/selinux/*",
-    "//base/security/selinux_adapter/*",
-  ]
-  branch_protector_ret = "pac_ret"
-  output_name = "libfreebsd_static"
-  sources = [ "lib/libc/gen/fts.c" ]
+config("freebsd_lib_cflags") {
   if (use_libfuzzer && !is_mac) {
     cflags = []
   } else {
@@ -48,7 +39,40 @@ ohos_static_library("libfreebsd_static") {
   if (host_cpu == "arm64" && host_os == "linux") {
     cflags += [ "-DWITH_FREEBSD" ]
   }
+}
+
+freebsd_lib_visibility = [
+  ":*",
+  "//third_party/musl/*",
+  "//third_party/selinux/*",
+  "//base/security/selinux_adapter/*",
+]
+
+freebsd_lib_sources = [ "lib/libc/gen/fts.c" ]
+
+ohos_static_library("libfreebsd_static") {
+  visibility = freebsd_lib_visibility
+  branch_protector_ret = "pac_ret"
+  output_name = "libfreebsd_static"
+  sources = freebsd_lib_sources
+  configs = [ ":freebsd_lib_cflags" ]
   public_configs = [ ":free_bsd_config" ]
+}
+
+ohos_shared_library("libfreebsd") {
+  visibility = freebsd_lib_visibility
+  branch_protector_ret = "pac_ret"
+  output_name = "libfreebsd"
+  sources = freebsd_lib_sources
+  install_enable = true
+  install_images = [
+    "system",
+    "updater",
+  ]
+  configs = [ ":freebsd_lib_cflags" ]
+  public_configs = [ ":free_bsd_config" ]
+  part_name = "FreeBSD"
+  subsystem_name = "thirdparty"
 }
 
 static_library("ld128_static") {
